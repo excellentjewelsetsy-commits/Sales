@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e14;--bg2:#111520;--bg3:#181d2a;--bg4:#1f2638;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#eef0f7;--muted:#7a80a0;--muted2:#545a74;
+  --wa:#25d366;--wa-dim:rgba(37,211,102,0.12);--wa-glow:rgba(37,211,102,0.28);
+  --li:#0a8eff;--li-dim:rgba(10,142,255,0.12);--li-glow:rgba(10,142,255,0.28);
+  --et:#f56400;--et-dim:rgba(245,100,0,0.12);--et-glow:rgba(245,100,0,0.28);
+  --cl:#a855f7;--cl-dim:rgba(168,85,247,0.12);--cl-glow:rgba(168,85,247,0.28);
+  --em:#06c8c8;--em-dim:rgba(6,200,200,0.12);--em-glow:rgba(6,200,200,0.28);
+  --accent:#6c63ff;--radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.012) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.container{max-width:1420px;margin:0 auto;padding:26px 24px 60px;position:relative;z-index:1;}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:4px;margin-bottom:24px;width:fit-content;}
+.nav-tab{padding:8px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .2s;font-family:'Inter',sans-serif;}
+.nav-tab.active{background:var(--bg4);color:var(--text);border:1px solid var(--border2);}
+.nav-tab:hover:not(.active){color:var(--text);}
+.tab-content{display:none;}.tab-content.active{display:block;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:40px;height:40px;background:linear-gradient(135deg,#6c63ff,#0a8eff);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.brand-text h1{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;color:var(--text);}
+.brand-text p{font-size:12px;color:var(--muted);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.date-pill{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:6px 14px;}
+.generate-btn{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#6c63ff,#0a8eff);color:#fff;border:none;border-radius:20px;padding:9px 20px;font-size:13px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:opacity .2s,transform .15s;}
+.generate-btn:hover{opacity:.88;transform:translateY(-1px);}
+.generate-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.spin-icon{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* API BAR */
+.apibar{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:11px 16px;margin-bottom:22px;}
+.apibar label{font-size:12px;color:var(--muted);white-space:nowrap;font-family:'DM Mono',monospace;}
+.apibar input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:'DM Mono',monospace;}
+.apibar input::placeholder{color:var(--muted2);}
+.api-dot{width:8px;height:8px;border-radius:50%;background:var(--muted2);flex-shrink:0;transition:background .3s;}
+.api-dot.ok{background:var(--wa);box-shadow:0 0 6px var(--wa-glow);}
+.api-dot.err{background:#ff4d4d;}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px;}
+.metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;position:relative;overflow:hidden;}
+.metric-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.mc-all::after{background:linear-gradient(90deg,#6c63ff,#0a8eff);}
+.mc-wa::after{background:var(--wa);}
+.mc-li::after{background:var(--li);}
+.mc-et::after{background:var(--et);}
+.mc-cl::after{background:var(--cl);}
+.mc-em::after{background:var(--em);}
+.metric-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.metric-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;line-height:1;color:var(--text);}
+.metric-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* CHANNEL GRID */
+.channels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+.channel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .2s;}
+.channel:hover{border-color:var(--border2);}
+.channel-header{padding:14px 14px 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ch-left{display:flex;align-items:center;gap:9px;}
+.ch-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ch-icon.wa{background:var(--wa-dim);border:1px solid var(--wa-glow);}
+.ch-icon.li{background:var(--li-dim);border:1px solid var(--li-glow);}
+.ch-icon.et{background:var(--et-dim);border:1px solid var(--et-glow);}
+.ch-icon.cl{background:var(--cl-dim);border:1px solid var(--cl-glow);}
+.ch-icon.em{background:var(--em-dim);border:1px solid var(--em-glow);}
+.ch-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text);}
+.ch-desc{font-size:10px;color:var(--muted);margin-top:2px;}
+.ch-badge{font-size:10px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.ch-badge.wa{background:var(--wa-dim);color:var(--wa);border:1px solid var(--wa-glow);}
+.ch-badge.li{background:var(--li-dim);color:var(--li);border:1px solid var(--li-glow);}
+.ch-badge.et{background:var(--et-dim);color:var(--et);border:1px solid var(--et-glow);}
+.ch-badge.cl{background:var(--cl-dim);color:var(--cl);border:1px solid var(--cl-glow);}
+.ch-badge.em{background:var(--em-dim);color:var(--em);border:1px solid var(--em-glow);}
+.ch-progress{padding:8px 14px;border-bottom:1px solid var(--border);}
+.progress-row{display:flex;align-items:center;gap:8px;}
+.pbar{flex:1;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:2px;transition:width .4s ease;width:0%;}
+.pbar-fill.wa{background:var(--wa);}
+.pbar-fill.li{background:var(--li);}
+.pbar-fill.et{background:var(--et);}
+.pbar-fill.cl{background:var(--cl);}
+.pbar-fill.em{background:var(--em);}
+.pct-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);min-width:26px;text-align:right;}
+.task-list{flex:1;padding:9px 11px;display:flex;flex-direction:column;gap:5px;min-height:160px;}
+.skeleton-task{height:46px;background:var(--bg3);border-radius:var(--radius-sm);position:relative;overflow:hidden;}
+.skeleton-task::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.05),transparent);animation:shimmer 1.4s infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.task-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;animation:fadeUp .3s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.task-item:hover{background:var(--bg4);border-color:var(--border2);}
+.task-item.done{opacity:.35;}
+.task-item.done .task-text{text-decoration:line-through;}
+.task-check{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted2);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;font-size:9px;transition:all .15s;}
+.task-check.wa{border-color:var(--wa);background:var(--wa);}
+.task-check.li{border-color:var(--li);background:var(--li);}
+.task-check.et{border-color:var(--et);background:var(--et);}
+.task-check.cl{border-color:var(--cl);background:var(--cl);}
+.task-check.em{border-color:var(--em);background:var(--em);}
+.task-right{flex:1;min-width:0;}
+.task-text{font-size:11.5px;color:var(--text);line-height:1.45;}
+.task-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;}
+.task-priority{font-size:9px;font-family:'DM Mono',monospace;padding:1px 6px;border-radius:20px;text-transform:uppercase;}
+.pri-high{background:rgba(255,77,77,.12);color:#ff7070;border:1px solid rgba(255,77,77,.2);}
+.pri-med{background:rgba(245,180,0,.1);color:#f5b400;border:1px solid rgba(245,180,0,.2);}
+.pri-low{background:rgba(100,255,180,.08);color:#4ecf8a;border:1px solid rgba(100,255,180,.15);}
+.task-time{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted2);}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px;color:var(--muted2);font-size:12px;gap:6px;text-align:center;padding:10px;}
+.empty-icon{font-size:20px;opacity:.5;}
+.loading-overlay{position:absolute;inset:0;background:rgba(11,14,20,.8);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;gap:6px;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s;}
+.loading-overlay.show{opacity:1;pointer-events:all;}
+.loading-spinner{font-size:20px;animation:spin 1s linear infinite;}
+
+/* BOTTOM ROW */
+.bottom-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.panel-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.panel-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.goal-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);}
+.goal-item:last-child{border-bottom:none;}
+.goal-left{flex:1;}
+.goal-name{font-size:12px;color:var(--text);}
+.goal-bar-wrap{width:100%;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:4px;}
+.goal-bar-fill{height:100%;border-radius:2px;transition:width .4s;}
+.goal-nums{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:10px;white-space:nowrap;}
+.goal-nums strong{color:var(--text);}
+textarea.notes-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:12px;font-family:'Inter',sans-serif;padding:9px 11px;resize:none;height:80px;outline:none;transition:border-color .2s;}
+textarea.notes-input:focus{border-color:var(--border2);}
+textarea.notes-input::placeholder{color:var(--muted2);}
+.save-btn-sm{margin-top:6px;width:100%;padding:7px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--muted);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;}
+.save-btn-sm:hover{background:var(--bg3);color:var(--text);}
+.win-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text);line-height:1.4;}
+.win-item:last-child{border-bottom:none;}
+
+/* ── PERFORMANCE TAB ── */
+.perf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.perf-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.perf-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.perf-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--text);}
+.perf-change{font-size:11px;margin-top:4px;}
+.perf-change.up{color:#4ecf8a;}
+.perf-change.down{color:#ff7070;}
+.chart-row{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:20px;}
+.chart-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.chart-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .5s ease;min-height:4px;cursor:pointer;position:relative;}
+.bar-fill:hover{opacity:.8;}
+.bar-label{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
+.bar-val{font-size:9px;color:var(--muted2);font-family:'DM Mono',monospace;}
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut-legend{display:flex;flex-direction:column;gap:7px;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text);}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.legend-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:auto;}
+.channel-perf-table{width:100%;}
+.cpt-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+.cpt-row:last-child{border-bottom:none;}
+.cpt-icon{font-size:14px;width:20px;text-align:center;}
+.cpt-name{font-size:12px;color:var(--text);flex:1;}
+.cpt-bar-wrap{width:100px;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.cpt-bar-fill{height:100%;border-radius:2px;transition:width .5s;}
+.cpt-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);min-width:35px;text-align:right;}
+
+/* ── REPORT TAB ── */
+.report-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px;}
+.report-form h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px;}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;}
+.form-input{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:12px;font-family:'Inter',sans-serif;padding:8px 11px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--border2);}
+.form-input::placeholder{color:var(--muted2);}
+.form-textarea{resize:none;height:70px;}
+.form-actions{display:flex;gap:8px;}
+.btn-primary{padding:9px 20px;background:linear-gradient(135deg,#6c63ff,#0a8eff);color:#fff;border:none;border-radius:var(--radius-sm);font-size:12px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{padding:9px 20px;background:var(--bg4);border:1px solid var(--border2);color:var(--muted);border-radius:var(--radius-sm);font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;}
+.btn-secondary:hover{color:var(--text);}
+.reports-list{display:flex;flex-direction:column;gap:12px;}
+.report-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.report-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.report-date{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);}
+.report-score{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.report-score.score-high{color:#4ecf8a;}
+.report-score.score-mid{color:#f5b400;}
+.report-score.score-low{color:#ff7070;}
+.report-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.rstat{background:var(--bg3);border-radius:var(--radius-sm);padding:8px 10px;text-align:center;}
+.rstat-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);}
+.rstat-label{font-size:10px;color:var(--muted);margin-top:2px;}
+.report-notes-text{font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--border);padding-top:10px;}
+.report-actions{display:flex;gap:6px;margin-top:10px;}
+.btn-delete{padding:5px 12px;background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.2);color:#ff7070;border-radius:var(--radius-sm);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;}
+.btn-delete:hover{background:rgba(255,77,77,.2);}
+.export-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.export-row h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text);}
+
+/* Toast */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:11px 16px;font-size:12px;color:var(--text);z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;max-width:260px;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@media(max-width:1100px){.channels{grid-template-columns:repeat(3,1fr);}.metrics{grid-template-columns:repeat(3,1fr);}.perf-grid{grid-template-columns:repeat(2,1fr);}.chart-row{grid-template-columns:1fr;}.form-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.channels{grid-template-columns:1fr;}.metrics{grid-template-columns:repeat(2,1fr);}.bottom-row{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}.report-stats{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <div class="brand-text">
+      <h1>Sales Command Center</h1>
+      <p>💎 Jewelry & Diamond Sales · AI-powered · 5 Channels</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="date-pill" id="date-pill"></div>
+    <button class="generate-btn" id="gen-btn" onclick="generateAllTasks()">
+      <span id="gen-icon">✦</span> Generate Tasks
+    </button>
+  </div>
+</div>
+
+<!-- API BAR -->
+<div class="apibar">
+  <label>API KEY</label>
+  <input type="password" id="api-key" placeholder="sk-ant-api03-..." oninput="onKeyChange()"/>
+  <div class="api-dot" id="api-dot"></div>
+  <span style="font-size:11px;color:var(--muted2);white-space:nowrap;">Stays in your browser only</span>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+  <button class="nav-tab" onclick="switchTab('sales')">💰 Sales Entry</button>
+  <button class="nav-tab" onclick="switchTab('clients')">👥 Clients & Follow-ups</button>
+  <button class="nav-tab" onclick="switchTab('performance')">📈 Performance</button>
+  <button class="nav-tab" onclick="switchTab('reports')">📋 Daily Reports</button>
+</div>
+
+<!-- ══════════ DASHBOARD TAB ══════════ -->
+<div class="tab-content active" id="tab-dashboard">
+  <div class="metrics">
+    <div class="metric-card mc-all">
+      <div class="metric-label">Total done</div>
+      <div class="metric-val" id="m-total">0<span id="m-of" style="font-size:14px;color:var(--muted)"> / 0</span></div>
+      <div class="metric-sub">all channels</div>
+    </div>
+    <div class="metric-card mc-wa"><div class="metric-label">📱 WhatsApp</div><div class="metric-val" id="m-wa">—</div><div class="metric-sub">leads contacted</div></div>
+    <div class="metric-card mc-li"><div class="metric-label">💼 LinkedIn</div><div class="metric-val" id="m-li">—</div><div class="metric-sub">prospects found</div></div>
+    <div class="metric-card mc-et"><div class="metric-label">🛍️ Etsy</div><div class="metric-val" id="m-et">—</div><div class="metric-sub">listing tasks</div></div>
+    <div class="metric-card mc-cl"><div class="metric-label">📞 Calls</div><div class="metric-val" id="m-cl">—</div><div class="metric-sub">calls completed</div></div>
+    <div class="metric-card mc-em"><div class="metric-label">✉️ Email</div><div class="metric-val" id="m-em">—</div><div class="metric-sub">emails sent</div></div>
+  </div>
+
+  <div class="channels">
+    <!-- WhatsApp -->
+    <div class="channel">
+      <div class="loading-overlay" id="load-wa"><div class="loading-spinner">⟳</div><div>AI generating tasks...</div></div>
+      <div class="channel-header">
+        <div class="ch-left"><div class="ch-icon wa">📱</div><div><div class="ch-name">WhatsApp</div><div class="ch-desc">Outreach & follow-ups</div></div></div>
+        <div class="ch-badge wa" id="badge-wa">0/0</div>
+      </div>
+      <div class="ch-progress"><div class="progress-row"><div class="pbar"><div class="pbar-fill wa" id="bar-wa"></div></div><div class="pct-label" id="pct-wa">0%</div></div></div>
+      <div class="task-list" id="tasks-wa"><div class="empty-state"><div class="empty-icon">📱</div><div>Click Generate Tasks<br>to get your WhatsApp plan</div></div></div>
+    </div>
+    <!-- LinkedIn -->
+    <div class="channel">
+      <div class="loading-overlay" id="load-li"><div class="loading-spinner">⟳</div><div>AI generating tasks...</div></div>
+      <div class="channel-header">
+        <div class="ch-left"><div class="ch-icon li">💼</div><div><div class="ch-name">LinkedIn</div><div class="ch-desc">Leads & networking</div></div></div>
+        <div class="ch-badge li" id="badge-li">0/0</div>
+      </div>
+      <div class="ch-progress"><div class="progress-row"><div class="pbar"><div class="pbar-fill li" id="bar-li"></div></div><div class="pct-label" id="pct-li">0%</div></div></div>
+      <div class="task-list" id="tasks-li"><div class="empty-state"><div class="empty-icon">💼</div><div>Click Generate Tasks<br>to get your LinkedIn plan</div></div></div>
+    </div>
+    <!-- Etsy -->
+    <div class="channel">
+      <div class="loading-overlay" id="load-et"><div class="loading-spinner">⟳</div><div>AI generating tasks...</div></div>
+      <div class="channel-header">
+        <div class="ch-left"><div class="ch-icon et">🛍️</div><div><div class="ch-name">Etsy Listings</div><div class="ch-desc">SEO & listing tasks</div></div></div>
+        <div class="ch-badge et" id="badge-et">0/0</div>
+      </div>
+      <div class="ch-progress"><div class="progress-row"><div class="pbar"><div class="pbar-fill et" id="bar-et"></div></div><div class="pct-label" id="pct-et">0%</div></div></div>
+      <div class="task-list" id="tasks-et"><div class="empty-state"><div class="empty-icon">🛍️</div><div>Click Generate Tasks<br>to get your Etsy plan</div></div></div>
+    </div>
+    <!-- Calls -->
+    <div class="channel">
+      <div class="loading-overlay" id="load-cl"><div class="loading-spinner">⟳</div><div>AI generating tasks...</div></div>
+      <div class="channel-header">
+        <div class="ch-left"><div class="ch-icon cl">📞</div><div><div class="ch-name">Sales Calls</div><div class="ch-desc">Pitch, close & follow-up</div></div></div>
+        <div class="ch-badge cl" id="badge-cl">0/0</div>
+      </div>
+      <div class="ch-progress"><div class="progress-row"><div class="pbar"><div class="pbar-fill cl" id="bar-cl"></div></div><div class="pct-label" id="pct-cl">0%</div></div></div>
+      <div class="task-list" id="tasks-cl"><div class="empty-state"><div class="empty-icon">📞</div><div>Click Generate Tasks<br>to get your call plan</div></div></div>
+    </div>
+    <!-- Email -->
+    <div class="channel">
+      <div class="loading-overlay" id="load-em"><div class="loading-spinner">⟳</div><div>AI generating tasks...</div></div>
+      <div class="channel-header">
+        <div class="ch-left"><div class="ch-icon em">✉️</div><div><div class="ch-name">Email Sales</div><div class="ch-desc">Sequences & outreach</div></div></div>
+        <div class="ch-badge em" id="badge-em">0/0</div>
+      </div>
+      <div class="ch-progress"><div class="progress-row"><div class="pbar"><div class="pbar-fill em" id="bar-em"></div></div><div class="pct-label" id="pct-em">0%</div></div></div>
+      <div class="task-list" id="tasks-em"><div class="empty-state"><div class="empty-icon">✉️</div><div>Click Generate Tasks<br>to get your email plan</div></div></div>
+    </div>
+  </div>
+
+  <div class="bottom-row" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+    <div class="panel">
+      <div class="panel-title"><div class="panel-dot"></div> Daily Goals</div>
+      <div class="goal-item"><div class="goal-left"><div class="goal-name">📱 WhatsApp contacts</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-wa" style="background:var(--wa);width:0%"></div></div></div><div class="goal-nums"><strong id="g-wa">0</strong> / 5</div></div>
+      <div class="goal-item"><div class="goal-left"><div class="goal-name">💼 LinkedIn prospects</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-li" style="background:var(--li);width:0%"></div></div></div><div class="goal-nums"><strong id="g-li">0</strong> / 5</div></div>
+      <div class="goal-item"><div class="goal-left"><div class="goal-name">🛍️ Etsy listing tasks</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-et" style="background:var(--et);width:0%"></div></div></div><div class="goal-nums"><strong id="g-et">0</strong> / 4</div></div>
+      <div class="goal-item"><div class="goal-left"><div class="goal-name">📞 Calls made</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-cl" style="background:var(--cl);width:0%"></div></div></div><div class="goal-nums"><strong id="g-cl">0</strong> / 5</div></div>
+      <div class="goal-item"><div class="goal-left"><div class="goal-name">✉️ Emails sent</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-em" style="background:var(--em);width:0%"></div></div></div><div class="goal-nums"><strong id="g-em">0</strong> / 6</div></div>
+      <div class="goal-item" style="border-bottom:none;"><div class="goal-left"><div class="goal-name" style="color:var(--muted);">Overall completion</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="g-bar-all" style="background:var(--accent);width:0%"></div></div></div><div class="goal-nums"><strong id="g-all">0</strong>%</div></div>
+    </div>
+
+    <!-- FOLLOW-UP PANEL -->
+    <div class="panel" style="grid-column:span 1;">
+      <div class="panel-title" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:7px;"><div class="panel-dot" style="background:#f5b400"></div> Follow-ups Due Today</div>
+        <span id="followup-count" style="font-family:'DM Mono',monospace;font-size:10px;background:rgba(245,180,0,0.12);color:#f5b400;border:1px solid rgba(245,180,0,0.25);padding:2px 8px;border-radius:20px;">0</span>
+      </div>
+      <div id="followup-panel">
+        <div style="font-size:11px;color:var(--muted2);text-align:center;padding:20px 0;">Add clients in the Clients tab<br>to see follow-up reminders here</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><div class="panel-dot" style="background:var(--et)"></div> Quick Notes</div>
+      <textarea class="notes-input" id="note-box" placeholder="Hot lead, idea, follow-up reminder... (Ctrl+Enter)"></textarea>
+      <button class="save-btn-sm" onclick="saveNote()">Save note →</button>
+      <div id="note-list" style="margin-top:9px;display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><div class="panel-dot" style="background:var(--wa)"></div> Today's Wins</div>
+      <div id="wins-list"><div style="font-size:11px;color:var(--muted2);text-align:center;padding:22px 0;">Tick off tasks to log your wins 🏆</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SALES ENTRY TAB ══════════ -->
+<div class="tab-content" id="tab-sales">
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px;">
+
+    <!-- ENTRY FORM -->
+    <div class="report-form">
+      <h3>💰 New Sales Entry</h3>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="form-group" style="grid-column:span 2;">
+          <label class="form-label">👤 Client Name *</label>
+          <input class="form-input" id="se-client" placeholder="e.g. Priya Sharma / ABC Traders"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📦 Product / Service</label>
+          <input class="form-input" id="se-product" placeholder="e.g. 1ct Diamond Solitaire Ring / Tennis Bracelet"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">💰 Sale Amount ($)</label>
+          <input class="form-input" type="number" id="se-amount" placeholder="e.g. 2500" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📲 Sales Channel</label>
+          <select class="form-input" id="se-channel">
+            <option value="WhatsApp">📱 WhatsApp</option>
+            <option value="LinkedIn">💼 LinkedIn</option>
+            <option value="Etsy">🛍️ Etsy</option>
+            <option value="Call">📞 Call</option>
+            <option value="Email">✉️ Email</option>
+            <option value="Other">🔗 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📋 Status</label>
+          <select class="form-input" id="se-status">
+            <option value="Won">✅ Won / Closed</option>
+            <option value="Pending">⏳ Pending Payment</option>
+            <option value="Lead">🔵 New Lead</option>
+            <option value="Negotiating">🤝 Negotiating</option>
+            <option value="Lost">❌ Lost</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📞 Phone / Contact</label>
+          <input class="form-input" id="se-phone" placeholder="e.g. 9876543210"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">📅 Follow-up Date</label>
+          <input class="form-input" type="date" id="se-followup"/>
+        </div>
+        <div class="form-group" style="grid-column:span 2;">
+          <label class="form-label">📝 Notes</label>
+          <textarea class="form-input form-textarea" id="se-notes" placeholder="Product interest, objections, what was discussed..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveSaleEntry()">💾 Save Entry</button>
+        <button class="btn-secondary" onclick="clearSaleForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- SALES SUMMARY -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="perf-card"><div class="perf-label">Total Sales ($)</div><div class="perf-val" id="ss-total">$0</div><div class="perf-change up" id="ss-won-count">0 closed deals</div></div>
+        <div class="perf-card"><div class="perf-label">Pending ($)</div><div class="perf-val" id="ss-pending">$0</div><div class="perf-change" style="color:var(--muted);" id="ss-pending-count">0 pending</div></div>
+        <div class="perf-card"><div class="perf-label">Total Entries</div><div class="perf-val" id="ss-entries">0</div><div class="perf-change" style="color:var(--muted);">all clients</div></div>
+        <div class="perf-card"><div class="perf-label">Follow-ups Due</div><div class="perf-val" id="ss-due" style="color:#f5b400;">0</div><div class="perf-change" style="color:var(--muted);">today or overdue</div></div>
+      </div>
+      <!-- Recent entries preview -->
+      <div class="panel" style="flex:1;">
+        <div class="panel-title" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:7px;"><div class="panel-dot" style="background:var(--wa)"></div>Recent Sales</div>
+          <button class="btn-secondary" style="font-size:10px;padding:4px 10px;" onclick="exportSales()">⬇ CSV</button>
+        </div>
+        <div id="recent-sales-list"><div style="font-size:12px;color:var(--muted2);text-align:center;padding:20px 0;">No entries yet</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SALES TABLE -->
+  <div class="panel" style="margin-top:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div class="panel-title" style="margin-bottom:0;"><div class="panel-dot" style="background:var(--li)"></div>All Sales Entries (<span id="all-sales-count">0</span>)</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select class="form-input" id="filter-status" onchange="renderSalesTable()" style="width:auto;font-size:12px;padding:5px 10px;">
+          <option value="">All Status</option>
+          <option value="Won">✅ Won</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="Lead">🔵 Lead</option>
+          <option value="Negotiating">🤝 Negotiating</option>
+          <option value="Lost">❌ Lost</option>
+        </select>
+        <select class="form-input" id="filter-channel" onchange="renderSalesTable()" style="width:auto;font-size:12px;padding:5px 10px;">
+          <option value="">All Channels</option>
+          <option value="WhatsApp">📱 WhatsApp</option>
+          <option value="LinkedIn">💼 LinkedIn</option>
+          <option value="Etsy">🛍️ Etsy</option>
+          <option value="Call">📞 Call</option>
+          <option value="Email">✉️ Email</option>
+        </select>
+        <input class="form-input" id="filter-search" oninput="renderSalesTable()" placeholder="Search client..." style="width:160px;font-size:12px;padding:5px 10px;"/>
+      </div>
+    </div>
+    <div id="sales-table-wrap" style="overflow-x:auto;">
+      <div style="font-size:12px;color:var(--muted2);text-align:center;padding:24px;">No sales entries yet — add your first one above!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CLIENTS & FOLLOW-UPS TAB ══════════ -->
+<div class="tab-content" id="tab-clients">
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:16px;">
+
+    <!-- ADD CLIENT FORM -->
+    <div class="report-form">
+      <h3>👥 Add / Update Client</h3>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">👤 Client Name *</label>
+        <input class="form-input" id="cl-name" placeholder="e.g. Rahul Mehta"/>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">📞 Phone</label>
+        <input class="form-input" id="cl-phone" placeholder="e.g. 9876543210"/>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">✉️ Email</label>
+        <input class="form-input" id="cl-email" placeholder="e.g. rahul@email.com"/>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">🏷️ Client Type</label>
+        <select class="form-input" id="cl-type">
+          <option value="Regular">⭐ Regular Customer</option>
+          <option value="New">🆕 New Lead</option>
+          <option value="VIP">👑 VIP Client</option>
+          <option value="Inactive">💤 Inactive</option>
+          <option value="Lost">❌ Lost</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">📲 Preferred Channel</label>
+        <select class="form-input" id="cl-channel">
+          <option value="WhatsApp">📱 WhatsApp</option>
+          <option value="Call">📞 Call</option>
+          <option value="Email">✉️ Email</option>
+          <option value="LinkedIn">💼 LinkedIn</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">📅 Next Follow-up Date</label>
+        <input class="form-input" type="date" id="cl-followup"/>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">🔁 Follow-up Frequency</label>
+        <select class="form-input" id="cl-freq">
+          <option value="Weekly">Weekly</option>
+          <option value="Biweekly">Every 2 Weeks</option>
+          <option value="Monthly">Monthly</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label">📝 Notes</label>
+        <textarea class="form-input form-textarea" id="cl-notes" placeholder="Interests, last discussed, buying signals..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveClient()">💾 Save Client</button>
+        <button class="btn-secondary" onclick="clearClientForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- CLIENT LIST -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Filters -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="mood-btn selected" onclick="filterClients('all',this)">All</button>
+        <button class="mood-btn" onclick="filterClients('Regular',this)">⭐ Regular</button>
+        <button class="mood-btn" onclick="filterClients('VIP',this)">👑 VIP</button>
+        <button class="mood-btn" onclick="filterClients('New',this)">🆕 New Leads</button>
+        <button class="mood-btn" onclick="filterClients('followup',this)">🔔 Due Follow-up</button>
+        <button class="mood-btn" onclick="filterClients('Inactive',this)">💤 Inactive</button>
+        <input class="form-input" id="cl-search" oninput="renderClientList()" placeholder="🔍 Search client..." style="width:160px;font-size:12px;padding:5px 10px;margin-left:auto;"/>
+      </div>
+      <div id="client-list-wrap" style="display:flex;flex-direction:column;gap:8px;max-height:620px;overflow-y:auto;padding-right:4px;">
+        <div style="font-size:12px;color:var(--muted2);text-align:center;padding:30px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);">No clients yet — add your first one!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PERFORMANCE TAB ══════════ -->
+<div class="tab-content" id="tab-performance">
+  <div class="perf-grid">
+    <div class="perf-card"><div class="perf-label">Total Tasks This Week</div><div class="perf-val" id="pw-total">0</div><div class="perf-change up" id="pw-total-ch">based on reports</div></div>
+    <div class="perf-card"><div class="perf-label">Avg Daily Completion</div><div class="perf-val" id="pw-avg">0%</div><div class="perf-change" id="pw-avg-ch" style="color:var(--muted);">across all channels</div></div>
+    <div class="perf-card"><div class="perf-label">Best Channel</div><div class="perf-val" id="pw-best" style="font-size:20px;">—</div><div class="perf-change" style="color:var(--muted);" id="pw-best-sub">log reports to track</div></div>
+    <div class="perf-card"><div class="perf-label">Reports Logged</div><div class="perf-val" id="pw-reports">0</div><div class="perf-change" style="color:var(--muted);">daily work reports</div></div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-panel">
+      <div class="chart-title">📊 Weekly Activity (Tasks Done per Channel)</div>
+      <div class="bar-chart" id="perf-bar-chart">
+        <div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--muted2);font-size:12px;">Log daily reports to see your weekly chart</div>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-title">🎯 Channel Distribution</div>
+      <div class="donut-wrap">
+        <canvas id="donut-canvas" width="110" height="110"></canvas>
+        <div class="donut-legend" id="donut-legend">
+          <div style="font-size:11px;color:var(--muted2);">Log reports to see distribution</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-panel" style="margin-bottom:0;">
+    <div class="chart-title">⚡ Channel Performance Score</div>
+    <div class="channel-perf-table" id="ch-perf-table">
+      <div style="font-size:12px;color:var(--muted2);text-align:center;padding:20px 0;">Log daily reports to see performance scores per channel</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REPORTS TAB ══════════ -->
+<div class="tab-content" id="tab-reports">
+  <div class="report-form">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <h3>📋 Log Today's Work Report</h3>
+      <button class="btn-primary" onclick="syncTasksToReport()" style="display:flex;align-items:center;gap:6px;font-size:12px;padding:8px 16px;">
+        <span>⚡</span> Auto-fill from completed tasks
+      </button>
+    </div>
+
+    <!-- Sync preview banner -->
+    <div id="sync-banner" style="display:none;background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.25);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--text);line-height:1.6;">
+      <div style="font-weight:600;color:#a09aff;margin-bottom:6px;">✦ Synced from your completed tasks today</div>
+      <div id="sync-task-list"></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">📱 WhatsApp — Tasks Done</label>
+        <input class="form-input" type="number" id="r-wa" placeholder="e.g. 8" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💼 LinkedIn — Tasks Done</label>
+        <input class="form-input" type="number" id="r-li" placeholder="e.g. 5" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🛍️ Etsy — Listing Tasks Done</label>
+        <input class="form-input" type="number" id="r-et" placeholder="e.g. 4" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📞 Calls — Tasks Done</label>
+        <input class="form-input" type="number" id="r-cl" placeholder="e.g. 6" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">✉️ Email — Tasks Done</label>
+        <input class="form-input" type="number" id="r-em" placeholder="e.g. 10" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💰 Revenue / Sales (USD $)</label>
+        <input class="form-input" type="number" id="r-rev" placeholder="e.g. 2500" min="0"/>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">📝 Notes & Highlights</label>
+      <textarea class="form-input form-textarea" id="r-notes" placeholder="What went well? Any big wins, blockers, or follow-ups for tomorrow?"></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">😊 Energy / Mood Today</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="mood-selector">
+        <button class="mood-btn" data-mood="🔥 On Fire" onclick="selectMood(this)">🔥 On Fire</button>
+        <button class="mood-btn" data-mood="💪 Productive" onclick="selectMood(this)">💪 Productive</button>
+        <button class="mood-btn" data-mood="😊 Good" onclick="selectMood(this)">😊 Good</button>
+        <button class="mood-btn" data-mood="😐 Average" onclick="selectMood(this)">😐 Average</button>
+        <button class="mood-btn" data-mood="😴 Slow Day" onclick="selectMood(this)">😴 Slow Day</button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveReport()">💾 Save Report</button>
+      <button class="btn-secondary" onclick="clearReportForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="export-row">
+    <h3>📅 Saved Reports (<span id="report-count">0</span>)</h3>
+    <button class="btn-secondary" onclick="exportReports()">⬇ Export CSV</button>
+  </div>
+
+  <div class="reports-list" id="reports-list">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:30px;text-align:center;color:var(--muted2);font-size:13px;">
+      No reports yet. Fill in the form above and click Save Report.
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+<div class="toast" id="toast"></div>
+
+<style>
+.mood-btn{padding:6px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;}
+.mood-btn:hover,.mood-btn.selected{background:var(--bg4);border-color:var(--border2);color:var(--text);}
+</style>
+
+<script>
+// ── STATE ──
+const ALL = ['wa','li','et','cl','em'];
+const tasks = {wa:[],li:[],et:[],cl:[],em:[]};
+const wins=[], notes=[];
+let dailyReports = JSON.parse(localStorage.getItem('sales_reports')||'[]');
+let selectedMood = '';
+
+// ── DATE ──
+(()=>{
+  const d=new Date();
+  document.getElementById('date-pill').textContent=d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+})();
+
+// ── TABS ──
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  event.target.classList.add('active');
+  if(tab==='performance') renderPerformance();
+  if(tab==='reports') renderReports();
+}
+
+// ── API ──
+function onKeyChange(){
+  const k=document.getElementById('api-key').value.trim();
+  const d=document.getElementById('api-dot');
+  d.className=k.startsWith('sk-ant-')?'api-dot ok':k.length>5?'api-dot err':'api-dot';
+}
+function getKey(){return document.getElementById('api-key').value.trim();}
+
+// ── TOAST ──
+function toast(msg,dur=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ── GENERATE ──
+async function generateAllTasks(){
+  const key=getKey();
+  if(!key){toast('⚠️ Please enter your Anthropic API key first.');return;}
+  const btn=document.getElementById('gen-btn');
+  const icon=document.getElementById('gen-icon');
+  btn.disabled=true;
+  icon.innerHTML='<span class="spin-icon">⟳</span>';
+  ALL.forEach(ch=>{
+    tasks[ch]=[];
+    document.getElementById('tasks-'+ch).innerHTML=skels(5);
+    document.getElementById('load-'+ch).classList.add('show');
+  });
+  // Sequential to avoid rate limits
+  for(const ch of ALL){ await fetchTasks(ch,key); }
+  btn.disabled=false;icon.innerHTML='✦';
+  updateAllStats();
+  toast('✦ All 5 channels generated!');
+}
+
+function skels(n){return Array(n).fill('<div class="skeleton-task"></div>').join('');}
+
+const TODAY=new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'});
+
+function buildPrompt(ch){
+  const p={
+    wa:`You are a sales coach for a jewelry and diamond business. Generate 6 highly specific daily WhatsApp sales tasks for a jewelry/diamond seller.
+Tasks must be jewelry-specific and WhatsApp-native: share new diamond ring photos via broadcast list, send voice note describing carat/clarity of a new piece to hot leads, follow up with customers who asked about custom engagement rings, share a short reel of a diamond necklace being polished, send catalog of gold earrings to warm contacts, remind customers about upcoming anniversary or birthday with a gift suggestion, broadcast a limited-time offer on loose diamonds, send certificate of authenticity PDF to a pending buyer.
+Today: ${TODAY}. Mix new outreach, follow-ups, catalog shares, and closing tasks.
+Return ONLY a valid JSON array with no extra text:
+[{"text":"task here","priority":"high","time":"10 min"}]`,
+
+    li:`You are a sales coach for a jewelry and diamond business. Generate 6 highly specific daily LinkedIn lead generation tasks for a jewelry/diamond seller.
+Tasks must be LinkedIn-native and jewelry-specific: search for wedding planners, luxury real estate agents, and event organizers as referral partners, post a carousel showing the 4 Cs of diamond grading with your shop branding, send a personalized connection request to a jewelry buyer at a retail chain, comment with expertise on a post about engagement trends, DM a luxury lifestyle influencer about a collaboration, share a before/after custom jewelry design story, engage with hashtags like #DiamondJewelry #LuxuryGifts #EngagementRing, post a client testimonial with diamond ring photo.
+Today: ${TODAY}. Mix prospecting, content, engagement, and DM tasks.
+Return ONLY a valid JSON array with no extra text:
+[{"text":"task here","priority":"high","time":"10 min"}]`,
+
+    et:`You are an Etsy SEO expert for a jewelry and diamond shop. Generate 6 highly specific daily Etsy listing optimization tasks for a jewelry/diamond seller.
+Tasks must be Etsy listing-focused and jewelry-specific: rewrite the title of your diamond stud earrings listing to include "VS1 Diamond Studs 14K Gold Earrings Gift for Her", add long-tail tags like "lab grown diamond ring", "minimalist gold necklace", "bridal jewelry set" to top listings, update your engagement ring listing's first paragraph to mention "conflict-free diamonds certified GIA", replace main photo of a pendant with a lifestyle shot on model, create a new listing for a rose gold diamond bracelet, add a video showing the sparkle of a 1ct solitaire ring, update pricing on slow listings, add a FAQ section about diamond certification to listing descriptions, check Etsy Stats for which jewelry keywords are driving most impressions.
+Today: ${TODAY}. Mix title SEO, tagging, photos, descriptions, and new listings.
+Return ONLY a valid JSON array with no extra text:
+[{"text":"task here","priority":"high","time":"10 min"}]`,
+
+    cl:`You are a sales coach for a jewelry and diamond business. Generate 6 highly specific daily sales call tasks for a jewelry/diamond seller.
+Tasks must be call-focused and jewelry-specific: call 3 customers who inquired about custom engagement rings last week, phone a bride-to-be lead 3 months before her wedding date, call a past customer to check satisfaction and ask for a referral, do a 10-minute discovery call with a wholesale buyer interested in diamond lots, follow up by phone with a customer who received a quote for a tennis bracelet, practice your diamond grading explanation script (4Cs) out loud, call a jewelry store owner about stocking your pieces, leave a warm voicemail for a lead who hasn't replied to WhatsApp.
+Today: ${TODAY}. Mix cold calls, warm follow-ups, referral asks, and pitch practice.
+Return ONLY a valid JSON array with no extra text:
+[{"text":"task here","priority":"high","time":"10 min"}]`,
+
+    em:`You are a sales coach for a jewelry and diamond business. Generate 6 highly specific daily email sales tasks for a jewelry/diamond seller.
+Tasks must be email-native and jewelry-specific: send a cold email to a wedding planner with a curated bridal jewelry lookbook PDF attached, follow up with 5 leads who opened your diamond ring catalog email but didn't reply, write a re-engagement email to dormant customers with subject "Your next jewelry piece is waiting 💎", send a post-purchase thank-you email asking for a review and photo, write a drip sequence email #2 for new subscribers about the 4Cs of diamond quality, email a boutique hotel concierge about gifting partnerships, send a "new arrivals" newsletter featuring your latest gold and diamond pieces with photos and prices, A/B test subject lines "Diamond Earrings That Last Forever" vs "A Gift She'll Never Forget".
+Today: ${TODAY}. Mix cold outreach, follow-ups, newsletters, and drip sequences.
+Return ONLY a valid JSON array with no extra text:
+[{"text":"task here","priority":"high","time":"10 min"}]`
+  };
+  return p[ch];
+}
+
+async function fetchTasks(ch,key){
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        messages:[{role:'user',content:buildPrompt(ch)}]
+      })
+    });
+    if(!res.ok){
+      const errData=await res.json().catch(()=>({}));
+      showErr(ch,(errData.error&&errData.error.message)||'HTTP '+res.status);
+      return;
+    }
+    const data=await res.json();
+    if(data.error){showErr(ch,data.error.message||'API error');return;}
+    const raw=(data.content&&data.content[0]&&data.content[0].text)||'[]';
+    // Extract JSON array robustly
+    const match=raw.match(/\[[\s\S]*\]/);
+    if(!match){showErr(ch,'No JSON array found in response');return;}
+    let parsed;
+    try{parsed=JSON.parse(match[0]);}
+    catch(e){showErr(ch,'JSON parse error: '+e.message);return;}
+    if(!Array.isArray(parsed)||parsed.length===0){showErr(ch,'Empty or invalid task list');return;}
+    tasks[ch]=parsed.map((t,i)=>({
+      text:t.text||'Task '+(i+1),
+      priority:t.priority||'med',
+      time:t.time||'10 min',
+      done:false,
+      id:ch+'-'+i
+    }));
+    renderTasks(ch);
+  }catch(err){
+    showErr(ch,'Network error: '+err.message);
+  }finally{
+    document.getElementById('load-'+ch).classList.remove('show');
+  }
+}
+
+function showErr(ch,msg){
+  document.getElementById('tasks-'+ch).innerHTML=`<div class="empty-state"><div class="empty-icon">⚠️</div><div style="color:#ff7070;font-size:11px;">${msg}</div><div style="font-size:10px;margin-top:4px;color:var(--muted2);">Check API key & try again</div></div>`;
+  document.getElementById('load-'+ch).classList.remove('show');
+}
+
+function renderTasks(ch){
+  const c=document.getElementById('tasks-'+ch);
+  if(!tasks[ch]||!tasks[ch].length){c.innerHTML='<div class="empty-state"><div>No tasks returned</div></div>';return;}
+  c.innerHTML='';
+  tasks[ch].forEach((task,i)=>{
+    const el=document.createElement('div');
+    el.className='task-item'+(task.done?' done':'');
+    el.id='task-'+task.id;
+    el.onclick=()=>toggleTask(ch,i);
+    const pc=task.priority==='high'?'pri-high':task.priority==='med'?'pri-med':'pri-low';
+    el.innerHTML=`<div class="task-check${task.done?' '+ch:''}">${task.done?'✓':''}</div>
+      <div class="task-right">
+        <div class="task-text">${task.text}</div>
+        <div class="task-meta">
+          <span class="task-priority ${pc}">${task.priority}</span>
+          <span class="task-time">⏱ ${task.time}</span>
+        </div>
+      </div>`;
+    c.appendChild(el);
+  });
+}
+
+function toggleTask(ch,i){
+  if(!tasks[ch][i])return;
+  tasks[ch][i].done=!tasks[ch][i].done;
+  const el=document.getElementById('task-'+tasks[ch][i].id);
+  const chk=el.querySelector('.task-check');
+  if(tasks[ch][i].done){
+    el.classList.add('done');chk.className='task-check '+ch;chk.textContent='✓';
+    addWin(tasks[ch][i].text,ch);
+  }else{
+    el.classList.remove('done');chk.className='task-check';chk.textContent='';
+  }
+  updateAllStats();
+  autoFillReportCounts(); // live sync counts to report form
+}
+
+function autoFillReportCounts(){
+  ALL.forEach(ch=>{
+    const done=tasks[ch].filter(t=>t.done).length;
+    const inp=document.getElementById('r-'+ch);
+    if(inp) inp.value=done>0?done:'';
+  });
+}
+
+function syncTasksToReport(){
+  const anyTasks=ALL.some(ch=>tasks[ch].length>0);
+  if(!anyTasks){toast('⚠️ Generate tasks first, then tick off what you completed.');return;}
+  const anyDone=ALL.some(ch=>tasks[ch].some(t=>t.done));
+  if(!anyDone){toast('⚠️ No completed tasks yet — tick off tasks in the Dashboard first.');return;}
+
+  // Fill counts
+  autoFillReportCounts();
+
+  // Build task list per channel for banner
+  const lines=[];
+  ALL.forEach(ch=>{
+    const done=tasks[ch].filter(t=>t.done);
+    if(done.length){
+      lines.push(`<div style="margin-bottom:6px;"><span style="color:${CH_COLORS[ch]};font-weight:600;">${CH_ICONS[ch]} ${CH_NAMES[ch]} (${done.length})</span>`);
+      done.forEach(t=>{lines.push(`<div style="padding-left:14px;color:var(--muted);font-size:11px;">✓ ${t.text}</div>`);});
+      lines.push('</div>');
+    }
+  });
+  document.getElementById('sync-task-list').innerHTML=lines.join('');
+  document.getElementById('sync-banner').style.display='block';
+
+  // Auto-fill notes with completed task summary
+  const notesBox=document.getElementById('r-notes');
+  if(!notesBox.value.trim()){
+    const summary=ALL.flatMap(ch=>tasks[ch].filter(t=>t.done).map(t=>`${CH_ICONS[ch]} ${t.text}`)).join('\n');
+    notesBox.value='Completed tasks:\n'+summary;
+  }
+
+  toast('✅ Completed tasks synced to report!');
+}
+
+const CH_ICONS={wa:'📱',li:'💼',et:'🛍️',cl:'📞',em:'✉️'};
+function addWin(text,ch){wins.unshift({text,icon:CH_ICONS[ch]});renderWins();}
+function renderWins(){
+  const el=document.getElementById('wins-list');
+  if(!wins.length){el.innerHTML='<div style="font-size:11px;color:var(--muted2);text-align:center;padding:22px 0;">Tick off tasks to log your wins 🏆</div>';return;}
+  el.innerHTML=wins.slice(0,8).map(w=>`<div class="win-item"><span>${w.icon}</span><span>${w.text}</span></div>`).join('');
+}
+
+const GOALS={wa:5,li:5,et:4,cl:5,em:6};
+function updateAllStats(){
+  let td=0,ta=0;
+  ALL.forEach(ch=>{
+    const done=tasks[ch].filter(t=>t.done).length;
+    const total=tasks[ch].length;
+    td+=done;ta+=total;
+    const pct=total?Math.round(done/total*100):0;
+    document.getElementById('pct-'+ch).textContent=pct+'%';
+    document.getElementById('bar-'+ch).style.width=pct+'%';
+    document.getElementById('badge-'+ch).textContent=done+'/'+total;
+    const mv=document.getElementById('m-'+ch);
+    if(mv)mv.textContent=total?done:'—';
+    const g=document.getElementById('g-'+ch);
+    if(g)g.textContent=done;
+    const gb=document.getElementById('g-bar-'+ch);
+    if(gb)gb.style.width=Math.min(100,Math.round(done/GOALS[ch]*100))+'%';
+  });
+  const ap=ta?Math.round(td/ta*100):0;
+  document.getElementById('m-total').childNodes[0].textContent=td;
+  document.getElementById('m-of').textContent=' / '+ta;
+  document.getElementById('g-all').textContent=ap;
+  document.getElementById('g-bar-all').style.width=ap+'%';
+}
+
+// ── NOTES ──
+function saveNote(){
+  const box=document.getElementById('note-box');
+  const text=box.value.trim();if(!text)return;
+  notes.unshift({text,time:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})});
+  box.value='';renderNotes();toast('Note saved!');
+}
+function renderNotes(){
+  document.getElementById('note-list').innerHTML=notes.slice(0,4).map(n=>
+    `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;">
+      <div style="font-size:11px;color:var(--text);line-height:1.4;">${n.text}</div>
+      <div style="font-size:10px;color:var(--muted2);margin-top:3px;font-family:'DM Mono',monospace;">${n.time}</div>
+    </div>`).join('');
+}
+document.getElementById('note-box').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)saveNote();});
+
+// ── REPORTS ──
+function selectMood(btn){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood=btn.dataset.mood;
+}
+
+function saveReport(){
+  const wa=parseInt(document.getElementById('r-wa').value)||0;
+  const li=parseInt(document.getElementById('r-li').value)||0;
+  const et=parseInt(document.getElementById('r-et').value)||0;
+  const cl=parseInt(document.getElementById('r-cl').value)||0;
+  const em=parseInt(document.getElementById('r-em').value)||0;
+  const rev=parseInt(document.getElementById('r-rev').value)||0;
+  const notes_text=document.getElementById('r-notes').value.trim();
+  const total=wa+li+et+cl+em;
+  if(total===0&&!notes_text){toast('⚠️ Please fill in at least one field.');return;}
+  const score=Math.min(100,Math.round(((wa/5)+(li/5)+(et/4)+(cl/5)+(em/6))/5*100));
+  // Capture completed task details per channel
+  const completedTasks={};
+  ALL.forEach(ch=>{completedTasks[ch]=tasks[ch].filter(t=>t.done).map(t=>t.text);});
+
+  const report={
+    id:Date.now(),
+    date:new Date().toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),
+    dateISO:new Date().toISOString().split('T')[0],
+    wa,li,et,cl,em,rev,
+    notes:notes_text,
+    mood:selectedMood||'—',
+    score,total,
+    completedTasks
+  };
+  dailyReports.unshift(report);
+  localStorage.setItem('sales_reports',JSON.stringify(dailyReports));
+  clearReportForm();
+  renderReports();
+  toast('✅ Report saved successfully!');
+}
+
+function clearReportForm(){
+  ['r-wa','r-li','r-et','r-cl','r-em','r-rev','r-notes'].forEach(id=>{document.getElementById(id).value='';});
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  selectedMood='';
+  document.getElementById('sync-banner').style.display='none';
+}
+
+function deleteReport(id){
+  dailyReports=dailyReports.filter(r=>r.id!==id);
+  localStorage.setItem('sales_reports',JSON.stringify(dailyReports));
+  renderReports();
+  toast('Report deleted.');
+}
+
+function renderReports(){
+  document.getElementById('report-count').textContent=dailyReports.length;
+  const el=document.getElementById('reports-list');
+  if(!dailyReports.length){
+    el.innerHTML='<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:30px;text-align:center;color:var(--muted2);font-size:13px;">No reports yet. Fill in the form above.</div>';
+    return;
+  }
+  el.innerHTML=dailyReports.map(r=>{
+    const sc=r.score>=70?'score-high':r.score>=40?'score-mid':'score-low';
+    return `<div class="report-card">
+      <div class="report-card-header">
+        <div>
+          <div class="report-date">${r.date}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${r.mood}</div>
+        </div>
+        <div class="report-score ${sc}">${r.score}% score</div>
+      </div>
+      <div class="report-stats">
+        <div class="rstat"><div class="rstat-val">📱${r.wa}</div><div class="rstat-label">WhatsApp</div></div>
+        <div class="rstat"><div class="rstat-val">💼${r.li}</div><div class="rstat-label">LinkedIn</div></div>
+        <div class="rstat"><div class="rstat-val">🛍️${r.et}</div><div class="rstat-label">Etsy</div></div>
+        <div class="rstat"><div class="rstat-val">📞${r.cl}</div><div class="rstat-label">Calls</div></div>
+        <div class="rstat"><div class="rstat-val">✉️${r.em}</div><div class="rstat-label">Email</div></div>
+      </div>
+      ${r.rev?`<div style="font-size:12px;color:#4ecf8a;margin-bottom:8px;font-family:'DM Mono',monospace;">💰 Revenue: $${r.rev.toLocaleString("en-US")}</div>`:''}
+      ${r.completedTasks&&ALL.some(ch=>(r.completedTasks[ch]||[]).length>0)?`
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;font-family:'DM Mono',monospace;">✦ Completed Tasks</div>
+          ${ALL.map(ch=>{
+            const ct=(r.completedTasks[ch]||[]);
+            if(!ct.length)return '';
+            return `<div style="margin-bottom:8px;">
+              <div style="font-size:11px;font-weight:600;color:${CH_COLORS[ch]};margin-bottom:4px;">${CH_ICONS[ch]} ${CH_NAMES[ch]}</div>
+              ${ct.map(t=>`<div style="font-size:11px;color:var(--muted);padding-left:12px;line-height:1.5;">✓ ${t}</div>`).join('')}
+            </div>`;
+          }).join('')}
+        </div>`:''}
+      ${r.notes?`<div class="report-notes-text">${r.notes}</div>`:''}
+      <div class="report-actions">
+        <button class="btn-delete" onclick="deleteReport(${r.id})">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportReports(){
+  if(!dailyReports.length){toast('No reports to export.');return;}
+  const header='Date,WhatsApp,LinkedIn,Etsy,Calls,Email,Revenue,Score,Mood,Notes';
+  const rows=dailyReports.map(r=>`"${r.date}",${r.wa},${r.li},${r.et},${r.cl},${r.em},${r.rev},${r.score},"${r.mood}","${(r.notes||'').replace(/"/g,"'")}"`)
+  const csv=[header,...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='sales-reports-'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  toast('📥 CSV exported!');
+}
+
+// ── PERFORMANCE ──
+const CH_COLORS={wa:'#25d366',li:'#0a8eff',et:'#f56400',cl:'#a855f7',em:'#06c8c8'};
+const CH_NAMES={wa:'WhatsApp',li:'LinkedIn',et:'Etsy',cl:'Calls',em:'Email'};
+
+function renderPerformance(){
+  if(!dailyReports.length){
+    document.getElementById('pw-total').textContent='0';
+    document.getElementById('pw-avg').textContent='0%';
+    document.getElementById('pw-best').textContent='—';
+    document.getElementById('pw-reports').textContent='0';
+    return;
+  }
+  const recent=dailyReports.slice(0,7);
+  const totals={wa:0,li:0,et:0,cl:0,em:0};
+  let scoreSum=0;
+  recent.forEach(r=>{ALL.forEach(ch=>{totals[ch]+=r[ch]||0;});scoreSum+=r.score||0;});
+  const grandTotal=Object.values(totals).reduce((a,b)=>a+b,0);
+  document.getElementById('pw-total').textContent=grandTotal;
+  document.getElementById('pw-avg').textContent=Math.round(scoreSum/recent.length)+'%';
+  document.getElementById('pw-reports').textContent=dailyReports.length;
+  const bestCh=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('pw-best').textContent=CH_ICONS[bestCh[0]]+' '+CH_NAMES[bestCh[0]];
+  document.getElementById('pw-best-sub').textContent=bestCh[1]+' tasks total';
+
+  // Bar chart
+  const maxVal=Math.max(...Object.values(totals),1);
+  document.getElementById('perf-bar-chart').innerHTML=ALL.map(ch=>`
+    <div class="bar-col">
+      <div class="bar-val">${totals[ch]}</div>
+      <div class="bar-fill" style="height:${Math.max(8,Math.round(totals[ch]/maxVal*110))}px;background:${CH_COLORS[ch]};"></div>
+      <div class="bar-label">${CH_ICONS[ch]}<br>${CH_NAMES[ch]}</div>
+    </div>`).join('');
+
+  // Donut
+  const canvas=document.getElementById('donut-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,110,110);
+  if(grandTotal>0){
+    let start=-Math.PI/2;
+    ALL.forEach(ch=>{
+      const slice=(totals[ch]/grandTotal)*2*Math.PI;
+      ctx.beginPath();ctx.moveTo(55,55);
+      ctx.arc(55,55,50,start,start+slice);
+      ctx.fillStyle=CH_COLORS[ch];ctx.fill();
+      start+=slice;
+    });
+    ctx.beginPath();ctx.arc(55,55,30,0,2*Math.PI);ctx.fillStyle='#111520';ctx.fill();
+    ctx.fillStyle='#eef0f7';ctx.font='bold 13px Syne,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(grandTotal,55,55);
+  }
+  document.getElementById('donut-legend').innerHTML=ALL.map(ch=>{
+    const pct=grandTotal?Math.round(totals[ch]/grandTotal*100):0;
+    return `<div class="legend-item"><div class="legend-dot" style="background:${CH_COLORS[ch]}"></div>${CH_ICONS[ch]} ${CH_NAMES[ch]}<span class="legend-pct">${pct}%</span></div>`;
+  }).join('');
+
+  // Channel perf table
+  const maxT=Math.max(...Object.values(totals),1);
+  document.getElementById('ch-perf-table').innerHTML=ALL.map(ch=>`
+    <div class="cpt-row">
+      <div class="cpt-icon">${CH_ICONS[ch]}</div>
+      <div class="cpt-name">${CH_NAMES[ch]}</div>
+      <div class="cpt-bar-wrap"><div class="cpt-bar-fill" style="width:${Math.round(totals[ch]/maxT*100)}%;background:${CH_COLORS[ch]};"></div></div>
+      <div class="cpt-val">${totals[ch]} tasks</div>
+    </div>`).join('');
+}
+
+
+// ── SALES ENTRIES ──
+let salesEntries = JSON.parse(localStorage.getItem('sales_entries')||'[]');
+let clientFilter = 'all';
+
+const STATUS_COLORS = {Won:'#4ecf8a',Pending:'#f5b400',Lead:'#0a8eff',Negotiating:'#a855f7',Lost:'#ff7070'};
+const STATUS_BG = {Won:'rgba(78,207,138,0.1)',Pending:'rgba(245,180,0,0.1)',Lead:'rgba(10,142,255,0.1)',Negotiating:'rgba(168,85,247,0.1)',Lost:'rgba(255,77,77,0.1)'};
+
+function saveSaleEntry(){
+  const client = document.getElementById('se-client').value.trim();
+  if(!client){toast('⚠️ Client name is required.');return;}
+  const entry = {
+    id: Date.now(),
+    client,
+    product: document.getElementById('se-product').value.trim(),
+    amount: parseFloat(document.getElementById('se-amount').value)||0,
+    channel: document.getElementById('se-channel').value,
+    status: document.getElementById('se-status').value,
+    phone: document.getElementById('se-phone').value.trim(),
+    followup: document.getElementById('se-followup').value,
+    notes: document.getElementById('se-notes').value.trim(),
+    date: new Date().toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}),
+    dateISO: new Date().toISOString().split('T')[0]
+  };
+  salesEntries.unshift(entry);
+  localStorage.setItem('sales_entries', JSON.stringify(salesEntries));
+  clearSaleForm();
+  renderSalesTable();
+  renderRecentSales();
+  updateSalesSummary();
+  renderFollowUpPanel();
+  toast('✅ Sale entry saved!');
+}
+
+function clearSaleForm(){
+  ['se-client','se-product','se-amount','se-phone','se-followup','se-notes'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('se-channel').value='WhatsApp';
+  document.getElementById('se-status').value='Won';
+}
+
+function deleteSaleEntry(id){
+  salesEntries = salesEntries.filter(e=>e.id!==id);
+  localStorage.setItem('sales_entries', JSON.stringify(salesEntries));
+  renderSalesTable(); renderRecentSales(); updateSalesSummary(); renderFollowUpPanel();
+  toast('Entry deleted.');
+}
+
+function updateSalesSummary(){
+  const won = salesEntries.filter(e=>e.status==='Won');
+  const pending = salesEntries.filter(e=>e.status==='Pending');
+  const today = new Date().toISOString().split('T')[0];
+  const due = salesEntries.filter(e=>e.followup && e.followup<=today).length;
+  document.getElementById('ss-total').textContent = '$'+won.reduce((a,e)=>a+e.amount,0).toLocaleString("en-US");
+  document.getElementById('ss-won-count').textContent = won.length+' closed deals';
+  document.getElementById('ss-pending').textContent = '$'+pending.reduce((a,e)=>a+e.amount,0).toLocaleString("en-US");
+  document.getElementById('ss-pending-count').textContent = pending.length+' pending';
+  document.getElementById('ss-entries').textContent = salesEntries.length;
+  document.getElementById('ss-due').textContent = due;
+}
+
+function renderRecentSales(){
+  const el = document.getElementById('recent-sales-list');
+  if(!salesEntries.length){el.innerHTML='<div style="font-size:12px;color:var(--muted2);text-align:center;padding:20px 0;">No entries yet</div>';return;}
+  el.innerHTML = salesEntries.slice(0,6).map(e=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text);">${e.client}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">${e.channel} · ${e.date}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;font-weight:600;color:#4ecf8a;">$${e.amount.toLocaleString("en-US")}</div>
+        <div style="font-size:10px;padding:1px 7px;border-radius:20px;background:${STATUS_BG[e.status]||'var(--bg3)'};color:${STATUS_COLORS[e.status]||'var(--muted)'};">${e.status}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderSalesTable(){
+  const statusF = document.getElementById('filter-status')?.value||'';
+  const channelF = document.getElementById('filter-channel')?.value||'';
+  const searchF = (document.getElementById('filter-search')?.value||'').toLowerCase();
+  let filtered = salesEntries.filter(e=>{
+    if(statusF && e.status!==statusF) return false;
+    if(channelF && e.channel!==channelF) return false;
+    if(searchF && !e.client.toLowerCase().includes(searchF) && !e.product.toLowerCase().includes(searchF)) return false;
+    return true;
+  });
+  document.getElementById('all-sales-count').textContent = filtered.length;
+  const wrap = document.getElementById('sales-table-wrap');
+  if(!filtered.length){wrap.innerHTML='<div style="font-size:12px;color:var(--muted2);text-align:center;padding:24px;">No matching entries</div>';return;}
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <thead>
+      <tr style="border-bottom:1px solid var(--border2);">
+        ${['Client','Product','Amount','Channel','Status','Follow-up','Date',''].map(h=>`<th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.06em;">${h}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${filtered.map(e=>`
+        <tr style="border-bottom:1px solid var(--border);transition:background .15s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+          <td style="padding:9px 10px;font-weight:500;color:var(--text);">${e.client}<br><span style="font-size:10px;color:var(--muted);">${e.phone||''}</span></td>
+          <td style="padding:9px 10px;color:var(--muted);">${e.product||'—'}</td>
+          <td style="padding:9px 10px;font-weight:600;color:#4ecf8a;">$${e.amount.toLocaleString("en-US")}</td>
+          <td style="padding:9px 10px;color:var(--muted);">${e.channel}</td>
+          <td style="padding:9px 10px;"><span style="padding:2px 9px;border-radius:20px;font-size:10px;background:${STATUS_BG[e.status]||'var(--bg3)'};color:${STATUS_COLORS[e.status]||'var(--muted)'};">${e.status}</span></td>
+          <td style="padding:9px 10px;color:${e.followup&&e.followup<=new Date().toISOString().split('T')[0]?'#f5b400':'var(--muted)'};">${e.followup||'—'}</td>
+          <td style="padding:9px 10px;color:var(--muted2);font-size:11px;">${e.date}</td>
+          <td style="padding:9px 10px;"><button onclick="deleteSaleEntry(${e.id})" style="background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.2);color:#ff7070;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;">✕</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function exportSales(){
+  if(!salesEntries.length){toast('No entries to export.');return;}
+  const csv = ['Client,Product,Amount,Channel,Status,Phone,Follow-up,Date,Notes',
+    ...salesEntries.map(e=>`"${e.client}","${e.product}",${e.amount},"${e.channel}","${e.status}","${e.phone}","${e.followup}","${e.date}","${(e.notes||'').replace(/"/g,"'")}"`)
+  ].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='sales-entries-'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  toast('📥 CSV exported!');
+}
+
+// ── CLIENTS ──
+let clients = JSON.parse(localStorage.getItem('sales_clients')||'[]');
+const TYPE_COLORS = {Regular:'#f5b400',VIP:'#a855f7',New:'#0a8eff',Inactive:'#545a74',Lost:'#ff7070'};
+const TYPE_ICONS  = {Regular:'⭐',VIP:'👑',New:'🆕',Inactive:'💤',Lost:'❌'};
+
+function saveClient(){
+  const name = document.getElementById('cl-name').value.trim();
+  if(!name){toast('⚠️ Client name is required.');return;}
+  const client = {
+    id: Date.now(),
+    name,
+    phone: document.getElementById('cl-phone').value.trim(),
+    email: document.getElementById('cl-email').value.trim(),
+    type: document.getElementById('cl-type').value,
+    channel: document.getElementById('cl-channel').value,
+    followup: document.getElementById('cl-followup').value,
+    freq: document.getElementById('cl-freq').value,
+    notes: document.getElementById('cl-notes').value.trim(),
+    addedDate: new Date().toISOString().split('T')[0],
+    lastContact: new Date().toISOString().split('T')[0]
+  };
+  clients.unshift(client);
+  localStorage.setItem('sales_clients', JSON.stringify(clients));
+  clearClientForm();
+  renderClientList();
+  renderFollowUpPanel();
+  toast('✅ Client saved!');
+}
+
+function clearClientForm(){
+  ['cl-name','cl-phone','cl-email','cl-followup','cl-notes'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('cl-type').value='Regular';
+  document.getElementById('cl-channel').value='WhatsApp';
+  document.getElementById('cl-freq').value='Weekly';
+}
+
+function deleteClient(id){
+  clients = clients.filter(c=>c.id!==id);
+  localStorage.setItem('sales_clients', JSON.stringify(clients));
+  renderClientList(); renderFollowUpPanel();
+  toast('Client removed.');
+}
+
+function markFollowupDone(id){
+  const c = clients.find(c=>c.id===id);
+  if(!c)return;
+  c.lastContact = new Date().toISOString().split('T')[0];
+  // Advance next follow-up based on frequency
+  const d = new Date();
+  if(c.freq==='Weekly') d.setDate(d.getDate()+7);
+  else if(c.freq==='Biweekly') d.setDate(d.getDate()+14);
+  else if(c.freq==='Monthly') d.setMonth(d.getMonth()+1);
+  else d.setDate(d.getDate()+7);
+  c.followup = d.toISOString().split('T')[0];
+  localStorage.setItem('sales_clients', JSON.stringify(clients));
+  renderClientList(); renderFollowUpPanel();
+  toast('✅ Follow-up marked done! Next: '+c.followup);
+}
+
+function filterClients(type, btn){
+  clientFilter = type;
+  document.querySelectorAll('#tab-clients .mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  renderClientList();
+}
+
+function renderClientList(){
+  const search = (document.getElementById('cl-search')?.value||'').toLowerCase();
+  const today = new Date().toISOString().split('T')[0];
+  let filtered = clients.filter(c=>{
+    if(search && !c.name.toLowerCase().includes(search)) return false;
+    if(clientFilter==='followup') return c.followup && c.followup<=today;
+    if(clientFilter!=='all') return c.type===clientFilter;
+    return true;
+  });
+  const wrap = document.getElementById('client-list-wrap');
+  if(!filtered.length){
+    wrap.innerHTML='<div style="font-size:12px;color:var(--muted2);text-align:center;padding:30px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);">No clients found</div>';
+    return;
+  }
+  wrap.innerHTML = filtered.map(c=>{
+    const isOverdue = c.followup && c.followup < today;
+    const isDueToday = c.followup === today;
+    return `<div style="background:var(--bg2);border:1px solid ${isOverdue?'rgba(245,180,0,0.3)':isDueToday?'rgba(10,142,255,0.3)':'var(--border)'};border-radius:var(--radius);padding:14px 16px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+            <span style="font-size:14px;">${TYPE_ICONS[c.type]||'👤'}</span>
+            <span style="font-size:13px;font-weight:600;color:var(--text);">${c.name}</span>
+            <span style="font-size:10px;padding:2px 8px;border-radius:20px;background:${TYPE_COLORS[c.type]||'var(--muted)'}22;color:${TYPE_COLORS[c.type]||'var(--muted)'};">${c.type}</span>
+            ${isOverdue?'<span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(245,180,0,.12);color:#f5b400;">⚠️ Overdue</span>':''}
+            ${isDueToday?'<span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(10,142,255,.12);color:#0a8eff;">🔔 Today</span>':''}
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            ${c.phone?`<span style="font-size:11px;color:var(--muted);">📞 ${c.phone}</span>`:''}
+            ${c.email?`<span style="font-size:11px;color:var(--muted);">✉️ ${c.email}</span>`:''}
+            <span style="font-size:11px;color:var(--muted);">📲 ${c.channel}</span>
+            <span style="font-size:11px;color:var(--muted);">🔁 ${c.freq}</span>
+          </div>
+          ${c.notes?`<div style="font-size:11px;color:var(--muted2);margin-top:6px;line-height:1.4;">${c.notes}</div>`:''}
+          ${c.followup?`<div style="font-size:11px;margin-top:6px;color:${isOverdue?'#f5b400':isDueToday?'#0a8eff':'var(--muted)'};">📅 Follow-up: ${c.followup}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+          <button onclick="markFollowupDone(${c.id})" style="background:rgba(78,207,138,.1);border:1px solid rgba(78,207,138,.2);color:#4ecf8a;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap;">✓ Done</button>
+          <button onclick="deleteClient(${c.id})" style="background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.15);color:#ff7070;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;">✕ Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── FOLLOW-UP PANEL (Dashboard) ──
+function renderFollowUpPanel(){
+  const today = new Date().toISOString().split('T')[0];
+  // From clients
+  const clientDue = clients.filter(c=>c.followup && c.followup<=today);
+  // From sales entries
+  const salesDue = salesEntries.filter(e=>e.followup && e.followup<=today && e.status!=='Won' && e.status!=='Lost');
+  const all = [
+    ...clientDue.map(c=>({name:c.name,type:'client',channel:c.channel,isOverdue:c.followup<today,id:c.id})),
+    ...salesDue.map(e=>({name:e.client,type:'sale',channel:e.channel,isOverdue:e.followup<today,status:e.status,id:e.id}))
+  ];
+  const panel = document.getElementById('followup-panel');
+  const count = document.getElementById('followup-count');
+  if(count) count.textContent = all.length;
+  if(!panel) return;
+  if(!all.length){
+    panel.innerHTML='<div style="font-size:11px;color:var(--muted2);text-align:center;padding:16px 0;">🎉 No follow-ups due today!</div>';
+    return;
+  }
+  panel.innerHTML = all.slice(0,8).map(item=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);">
+      <div style="width:7px;height:7px;border-radius:50%;background:${item.isOverdue?'#f5b400':'#0a8eff'};flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+        <div style="font-size:10px;color:var(--muted);">${item.channel} · ${item.type==='sale'?(item.status||''):'Follow-up'}</div>
+      </div>
+      <div style="font-size:10px;color:${item.isOverdue?'#f5b400':'#0a8eff'};white-space:nowrap;">${item.isOverdue?'Overdue':'Today'}</div>
+    </div>`).join('');
+}
+
+// Init new modules
+updateSalesSummary();
+renderRecentSales();
+renderSalesTable();
+renderClientList();
+renderFollowUpPanel();
+
+// Init
+updateAllStats();
+renderReports();
+</script>
+</body>
+</html>
